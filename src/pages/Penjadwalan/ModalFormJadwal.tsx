@@ -209,7 +209,7 @@ export function ModalFormJadwal({
       />
 
       {/* KELAS + HARI */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField
           label="Kelas"
           placeholder="Pilih kelas"
@@ -238,7 +238,7 @@ export function ModalFormJadwal({
       </div>
 
       {/* SESI + RUANG */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField
           label="Sesi"
           placeholder="Tentukan sesi"

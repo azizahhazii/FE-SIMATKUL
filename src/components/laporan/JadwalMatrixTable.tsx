@@ -29,8 +29,8 @@ export function JadwalMatrixTable<TInfo>({
       <table className="w-full min-w-[800px] table-fixed border-collapse text-left">
         <thead className="bg-neutral-400">
           <tr>
-            {/* Kolom 1: Nama Ruang/Dosen/Kelas - Lebar Tetap 180px */}
-            <th className="sticky left-0 z-10 w-[180px] min-w-[180px] border-r border-neutral-400 bg-neutral-400 px-3 py-5 text-center text-sm font-bold text-neutral-1000">
+            {/* Kolom 1: Nama Ruang/Dosen/Kelas */}
+            <th className="sticky left-0 z-10 w-[130px] min-w-[130px] border-r border-neutral-400 bg-neutral-400 px-2.5 py-4 text-center text-xs font-bold text-neutral-1000 sm:w-[180px] sm:min-w-[180px] sm:px-3 sm:py-5 sm:text-sm">
               {labelKolomInfo}
             </th>
 
@@ -119,7 +119,7 @@ function BarisEntitasJadwal<TInfo>({
             {indexSesi === 0 && (
               <td
                 rowSpan={jumlahBarisSesi}
-                className="sticky left-0 z-10 w-[180px] min-w-[180px] border-r border-neutral-400 bg-neutral-100 px-3 py-4 text-center align-top"
+                className="sticky left-0 z-10 w-[130px] min-w-[130px] border-r border-neutral-400 bg-neutral-100 px-2.5 py-4 text-center align-top sm:w-[180px] sm:min-w-[180px] sm:px-3"
               >
                 <div className="sticky top-4 flex flex-col items-center justify-center text-xs">
                   {renderInfo(baris.info)}

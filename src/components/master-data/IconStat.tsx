@@ -13,7 +13,7 @@ export function IconStat({ icon, value, label }: IconStatProps) {
       icon={icon}
       value={value}
       label={label}
-      className="flex-none w-auto"
+      className="min-w-0 w-full sm:w-auto"
     />
   );
 }

@@ -125,13 +125,13 @@ export function MasterDataDetailLayout() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-transparent">
-      <main className="flex flex-1 flex-col gap-6 bg-transparent">
+    <div className="w-full bg-transparent">
+      <div className="flex flex-1 flex-col gap-5 sm:gap-6 bg-transparent">
         {/* ===================================================
             BREADCRUMB + TITLE
         =================================================== */}
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-1.5 text-b4 text-neutral-800">
+          <div className="flex flex-wrap items-center gap-1.5 text-b4 text-neutral-800">
             <button
               type="button"
               onClick={() => navigate("/master-data")}
@@ -145,7 +145,7 @@ export function MasterDataDetailLayout() {
             <span className="font-bold text-neutral-900">{periode.nama}</span>
           </div>
 
-          <Text variant="h6" className="text-primary-400">
+          <Text variant="h6" className="break-words text-primary-400">
             {periode.nama}
           </Text>
         </div>
@@ -179,7 +179,7 @@ export function MasterDataDetailLayout() {
             periode,
           }}
         />
-      </main>
+      </div>
     </div>
   );
 }

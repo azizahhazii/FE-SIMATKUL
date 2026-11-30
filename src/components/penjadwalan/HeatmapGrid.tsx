@@ -12,7 +12,8 @@ import {
 
 import { slotKey } from "../../utils/penjadwalan";
 
-const LABEL_WIDTH = "w-[360px] min-w-[360px]";
+const LABEL_WIDTH =
+  "w-[180px] min-w-[180px] sm:w-[240px] sm:min-w-[240px] lg:w-[320px] lg:min-w-[320px]";
 
 const CELL_COLOR = {
   kosong: "bg-[#FBEFE6]",
@@ -82,14 +83,15 @@ export function HeatmapGrid({
       onMouseLeave={handleMouseLeave}
     >
       <div
-        className={`${maxHeight} overflow-y-auto`}
+        className={`${maxHeight} overflow-auto`}
         onScroll={handleMouseLeave}
       >
+        <div className="min-w-[780px]">
         {/* ================= HEADER ================= */}
         <div className="sticky top-0 z-20 flex h-[62px] items-stretch bg-neutral-400">
           {/* Search */}
           <div
-            className={`${LABEL_WIDTH} shrink-0 border-r border-neutral-600 p-3`}
+            className={`${LABEL_WIDTH} sticky left-0 z-30 shrink-0 border-r border-neutral-600 bg-neutral-400 p-3`}
           >
             <Input
               placeholder={searchPlaceholder}
@@ -137,7 +139,7 @@ export function HeatmapGrid({
             >
               {/* Resource */}
               <div
-                className={`${LABEL_WIDTH} flex shrink-0 flex-col items-center justify-center border-r border-neutral-600 px-3 text-center`}
+                className={`${LABEL_WIDTH} sticky left-0 z-10 flex shrink-0 flex-col items-center justify-center border-r border-neutral-600 bg-white px-3 text-center`}
               >
                 <div
                   className={`w-full truncate text-b3 ${
@@ -214,6 +216,7 @@ export function HeatmapGrid({
             {emptyMessage}
           </div>
         )}
+        </div>
       </div>
 
       {/* ================= TOOLTIP ================= */}
@@ -221,8 +224,8 @@ export function HeatmapGrid({
         <div
           className="pointer-events-none fixed z-[9999] max-w-[225px] rounded-[4px] bg-[#D16E05] px-3 py-2 shadow-md"
           style={{
-            left: Math.min(hoveredSlot.x + 12, window.innerWidth - 240),
-            top: Math.min(hoveredSlot.y + 12, window.innerHeight - 95),
+            left: Math.max(8, Math.min(hoveredSlot.x + 12, window.innerWidth - 240)),
+            top: Math.max(8, Math.min(hoveredSlot.y + 12, window.innerHeight - 95)),
           }}
         >
           {hoveredSlot.jadwal.length === 1 ? (

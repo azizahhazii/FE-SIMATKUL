@@ -196,12 +196,12 @@ export function MasterDataPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-neutral-300">
-      <main className="flex flex-1 flex-col gap-8 p-10">
+    <div className="flex w-full flex-col">
+      <div className="flex flex-1 flex-col gap-6 lg:gap-8">
         {/* =====================================================
             HEADER
         ===================================================== */}
-        <div className="flex items-start justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-1">
             <Text variant="h4" className="text-primary-400">
               Master Data
@@ -219,6 +219,7 @@ export function MasterDataPage() {
             iconLeft={<AddCircleIcon />}
             onClick={() => setIsAddOpen(true)}
             disabled={isLoading}
+            className="w-full shrink-0 sm:w-auto"
           >
             Tambah Periode Akademik
           </Button>
@@ -277,7 +278,7 @@ export function MasterDataPage() {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
       {/* =======================================================
           TAMBAH

@@ -210,7 +210,7 @@ export function ModalFormMataKuliah({
       {/* =====================================================
           KODE + SEMESTER
       ===================================================== */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input
           label="Kode MK"
           placeholder="contoh: 101"
@@ -242,7 +242,7 @@ export function ModalFormMataKuliah({
       {/* =====================================================
           SKS + TIPE KELAS
       ===================================================== */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input
           label="Bobot SKS"
           placeholder="contoh: 2"
@@ -275,7 +275,7 @@ export function ModalFormMataKuliah({
       {/* =====================================================
           JENIS + KELOMPOK
       ===================================================== */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField
           label="Jenis"
           placeholder="Wajib/Pilihan"

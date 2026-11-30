@@ -148,7 +148,7 @@ export function ModalFormPeriode({
       onClose={onClose}
       onSubmit={handleSubmit}
     >
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input
           label="Awal tahun ajaran"
           placeholder="contoh: 2026"
@@ -202,7 +202,7 @@ export function ModalFormPeriode({
         <div className="flex flex-col gap-2">
           <span className="text-b2 text-neutral-1000">Sumber Data</span>
 
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {SUMBER_DATA_CARDS.map((card) => {
               const Icon = card.icon;
               const isSelected = form.sumberData === card.id;

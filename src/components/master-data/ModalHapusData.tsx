@@ -28,6 +28,7 @@ export function ModalHapusData({
       onClose={onClose}
       title="Hapus data ini?"
       description={description}
+      className="w-full max-w-[350px]"
       actions={
         <>
           <Button

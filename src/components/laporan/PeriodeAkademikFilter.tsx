@@ -17,7 +17,7 @@ export function PeriodeAkademikFilter({
   disabled = false,
 }: PeriodeAkademikFilterProps) {
   return (
-    <div className="w-full sm:w-72">
+    <div className="w-full">
       <SearchableSelectField
         label="Periode Akademik"
         placeholder="Cari periode akademik..."

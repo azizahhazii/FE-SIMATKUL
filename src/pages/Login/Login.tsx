@@ -44,10 +44,10 @@ export function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-300">
+    <div className="flex min-h-screen items-center justify-center bg-neutral-300 px-4 py-6">
       <form
         onSubmit={handleSubmit}
-        className="flex w-full max-w-sm flex-col gap-1 rounded-4 bg-white p-4 shadow-e2"
+        className="flex w-full max-w-sm flex-col gap-1 rounded-4 bg-white p-5 shadow-e2 sm:p-6"
       >
         {/* ================= LOGO ================= */}
         <div className="mb-2 flex flex-col items-center gap-3">

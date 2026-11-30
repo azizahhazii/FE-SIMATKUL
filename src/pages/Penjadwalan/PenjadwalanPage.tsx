@@ -772,10 +772,10 @@ export function PenjadwalanPage() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-neutral-300">
-      <main className="flex flex-1 flex-col gap-6 p-10">
+    <div className="flex w-full flex-col">
+      <div className="flex flex-1 flex-col gap-5 sm:gap-6">
         {/* HEADER */}
-        <div className="flex items-start justify-between gap-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
           <div className="flex flex-col gap-1">
             <Text variant="h4" className="text-primary-400">
               Penjadwalan
@@ -786,7 +786,7 @@ export function PenjadwalanPage() {
             </Text>
           </div>
 
-          <div className="w-[340px]">
+          <div className="w-full md:w-[340px] md:shrink-0">
             <SearchableSelectField
               label="Periode Akademik"
               placeholder="Cari periode akademik..."
@@ -839,7 +839,7 @@ export function PenjadwalanPage() {
             }
           />
         </div>
-      </main>
+      </div>
 
       {/* TAMBAH */}
       <ModalFormJadwal

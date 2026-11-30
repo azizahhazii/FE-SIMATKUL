@@ -30,8 +30,8 @@ export function MasterDataToolbar({
   onFilter,
 }: MasterDataToolbarProps) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-neutral-600 bg-neutral-400 p-3">
-      <div className="w-80">
+    <div className="flex flex-col gap-3 border-b border-neutral-600 bg-neutral-400 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="w-full sm:w-80">
         <Input
           placeholder={searchPlaceholder}
           leftIcon={<Magnifer weight="LineDuotone" />}
@@ -41,7 +41,7 @@ export function MasterDataToolbar({
         />
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-end gap-2 sm:shrink-0">
         {showFilter && (
           <Button
             theme="primary"
@@ -58,6 +58,7 @@ export function MasterDataToolbar({
           size="sm"
           iconLeft={<AddCircleIcon />}
           onClick={onAction}
+          className="flex-1 sm:flex-none"
         >
           {actionLabel}
         </Button>
