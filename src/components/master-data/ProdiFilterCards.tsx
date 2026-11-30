@@ -1,6 +1,6 @@
 import CodeSquare from "@solar-icons/react/it/CodeSquare";
 import Bolt from "@solar-icons/react/ui/Bolt";
-import TransmissionSquare from "@solar-icons/react/it/WiFiRouter";
+import TransmissionSquare from "@solar-icons/react/ui/HomeWifiAngle";
 import TuningSquare from "@solar-icons/react/settings/TuningSquare2";
 
 export const PRODI_LIST = [
