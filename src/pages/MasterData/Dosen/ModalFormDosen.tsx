@@ -69,8 +69,8 @@ export function ModalFormDosen({
       return;
     }
 
-    if (!/^\d{10}$/.test(nidn)) {
-      setErrorMessage("NIDN harus terdiri dari 10 digit angka.");
+    if (!/^\d{1,10}$/.test(nidn)) {
+      setErrorMessage("NIDN harus berupa angka maksimal 10 digit.");
       return;
     }
 
@@ -136,7 +136,7 @@ export function ModalFormDosen({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input
           label="NIDN"
-          placeholder="Masukkan 10 digit NIDN"
+          placeholder="Masukkan NIDN (maks. 10 digit)"
           inputMode="numeric"
           maxLength={10}
           value={form.nidn}
