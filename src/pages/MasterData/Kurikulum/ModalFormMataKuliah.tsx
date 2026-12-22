@@ -10,7 +10,7 @@ import {
 } from "../../../components/master-data/ProdiFilterCards";
 
 import {
-  SEMESTER_OPTIONS,
+  getSemesterOptions,
   TIPE_KELAS_OPTIONS,
   JENIS_MATA_KULIAH_OPTIONS,
   KELOMPOK_MATA_KULIAH_OPTIONS,
@@ -34,6 +34,7 @@ export interface MataKuliahFormData {
 
 interface ModalFormMataKuliahProps {
   isOpen: boolean;
+  periodeSemester: string;
   mode: "tambah" | "edit";
   initialData?: MataKuliahFormData;
 
@@ -59,6 +60,7 @@ const EMPTY_FORM: MataKuliahFormData = {
 
 export function ModalFormMataKuliah({
   isOpen,
+  periodeSemester,
   mode,
   initialData,
   onClose,
@@ -77,6 +79,8 @@ export function ModalFormMataKuliah({
       setIsSubmitting(false);
     }
   }, [isOpen, initialData]);
+
+  const semesterOptions = getSemesterOptions(periodeSemester);
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
@@ -104,8 +108,8 @@ export function ModalFormMataKuliah({
       return;
     }
 
-    if (!form.semester) {
-      setErrorMessage("Semester harus dipilih.");
+    if (!semesterOptions.some((option) => option.value === form.semester)) {
+      setErrorMessage("Semester harus sesuai dengan periode akademik.");
       return;
     }
 
@@ -228,7 +232,7 @@ export function ModalFormMataKuliah({
         <SelectField
           label="Semester"
           placeholder="pilih semester"
-          options={SEMESTER_OPTIONS}
+          options={semesterOptions}
           value={form.semester}
           onChange={(semester) =>
             setForm((prev) => ({

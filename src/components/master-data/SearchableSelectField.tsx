@@ -7,6 +7,8 @@ import type { SelectOption } from "./SelectField";
 export interface SearchableSelectFieldProps {
   label?: string;
   placeholder?: string;
+  emptyMessage?: string;
+  placement?: "bottom" | "top";
   options: SelectOption[];
   value: string;
   onChange: (value: string) => void;
@@ -18,6 +20,8 @@ export interface SearchableSelectFieldProps {
 export function SearchableSelectField({
   label,
   placeholder = "Cari periode akademik...",
+  emptyMessage = "Periode akademik tidak ditemukan.",
+  placement = "bottom",
   options,
   value,
   onChange,
@@ -93,6 +97,12 @@ export function SearchableSelectField({
               setQuery("");
               setIsOpen(true);
             }}
+            onClick={() => {
+              if (!isOpen) {
+                setQuery("");
+                setIsOpen(true);
+              }
+            }}
             onChange={(event) => {
               setQuery(event.target.value);
               setIsOpen(true);
@@ -117,7 +127,9 @@ export function SearchableSelectField({
           <div
             id={`${inputId}-options`}
             role="listbox"
-            className="absolute z-50 mt-2 max-h-60 w-full overflow-y-auto rounded-xl border border-neutral-300 bg-white py-1 shadow-lg"
+            className={`absolute z-50 max-h-60 w-full overflow-y-auto rounded-xl border border-neutral-300 bg-white py-1 shadow-lg ${
+              placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
+            }`}
           >
             {filteredOptions.length > 0 ? (
               filteredOptions.map((option) => (
@@ -140,7 +152,7 @@ export function SearchableSelectField({
               ))
             ) : (
               <p className="px-4 py-3 text-sm text-neutral-600">
-                Periode akademik tidak ditemukan.
+                {emptyMessage}
               </p>
             )}
           </div>

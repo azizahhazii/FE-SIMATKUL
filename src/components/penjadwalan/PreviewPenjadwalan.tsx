@@ -8,6 +8,7 @@ import type { Jadwal } from "../../types/penjadwalan";
 
 interface PreviewPenjadwalanProps {
   jadwal: Jadwal[];
+  sesiList: number[];
 
   /** Kalau periode belum dipilih, isi kartu diganti pesan arahan. */
   hasPeriode: boolean;
@@ -32,6 +33,7 @@ interface PreviewPenjadwalanProps {
  */
 export function PreviewPenjadwalan({
   jadwal,
+  sesiList,
   hasPeriode,
   opsiRuang,
   opsiKelas,
@@ -40,18 +42,22 @@ export function PreviewPenjadwalan({
   const [isOpen, setIsOpen] = useState(true);
 
   const rowsRuang = useMemo(
-    () => buildHeatmapRows(jadwal, "ruang", opsiRuang),
-    [jadwal, opsiRuang],
+    () => buildHeatmapRows(jadwal, "ruang", opsiRuang, sesiList),
+    [jadwal, opsiRuang, sesiList],
   );
 
   const rowsKelas = useMemo(
-    () => buildHeatmapRows(jadwal, "kelas", opsiKelas),
-    [jadwal, opsiKelas],
+    () => buildHeatmapRows(jadwal, "kelas", opsiKelas, sesiList),
+    [jadwal, opsiKelas, sesiList],
   );
 
   const rowsDosen = useMemo(
-    () => buildHeatmapRows(jadwal, "dosen", opsiDosen),
-    [jadwal, opsiDosen],
+    () => buildHeatmapRows(jadwal, "dosen", opsiDosen, sesiList),
+    [jadwal, opsiDosen, sesiList],
+  );
+
+  const hasUnlistedSessions = jadwal.some((item) =>
+    item.sesi.some((sesi) => !sesiList.includes(sesi)),
   );
 
   const ChevronIcon = isOpen ? AltArrowUp : AltArrowDown;
@@ -73,13 +79,19 @@ export function PreviewPenjadwalan({
       </button>
 
       {isOpen &&
-        (hasPeriode ? (
+        (hasPeriode && sesiList.length > 0 ? (
           <div className="flex flex-col">
+            {hasUnlistedSessions && (
+              <div role="alert" className="p-3 text-b4 text-[#E5484D]">
+                Ada jadwal dengan sesi yang tidak terdaftar pada kurikulum ini. Periksa Master Data Sesi.
+              </div>
+            )}
             {/* =================================================
                 RUANG
                 Scroll sendiri
             ================================================= */}
             <HeatmapGrid
+              sesiList={sesiList}
               rows={rowsRuang}
               searchPlaceholder="Cari nama ruang"
               emptyMessage="Belum ada ruang terpakai."
@@ -91,6 +103,7 @@ export function PreviewPenjadwalan({
                 Scroll sendiri
             ================================================= */}
             <HeatmapGrid
+              sesiList={sesiList}
               rows={rowsKelas}
               searchPlaceholder="Cari nama kelas"
               emptyMessage="Belum ada kelas terjadwal."
@@ -102,6 +115,7 @@ export function PreviewPenjadwalan({
                 Scroll sendiri
             ================================================= */}
             <HeatmapGrid
+              sesiList={sesiList}
               rows={rowsDosen}
               searchPlaceholder="Cari nama dosen"
               emptyMessage="Belum ada dosen terjadwal."
@@ -110,7 +124,7 @@ export function PreviewPenjadwalan({
           </div>
         ) : (
           <div className="p-8 text-center text-b4 text-neutral-700">
-            Pilih periode akademik untuk melanjutkan
+            {hasPeriode ? "Belum ada sesi pada kurikulum ini." : "Pilih periode akademik untuk melanjutkan"}
           </div>
         ))}
     </div>

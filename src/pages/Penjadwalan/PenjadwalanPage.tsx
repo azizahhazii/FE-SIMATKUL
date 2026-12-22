@@ -38,6 +38,7 @@ const EMPTY_STATE = "Pilih periode akademik untuk melanjutkan";
 interface PeriodeOption {
   value: string;
   label: string;
+  semester: string;
 }
 
 /**
@@ -85,59 +86,31 @@ function normalizeHari(value: string): Hari {
  * - sesi_ids
  * - sesi[].id
  */
-function getSesiIds(item: PenjadwalanApiItem): number[] {
-  if (Array.isArray(item.sesi_ids) && item.sesi_ids.length > 0) {
-    return item.sesi_ids;
-  }
-
-  if (Array.isArray(item.sesi)) {
-    return item.sesi
-      .map((sesi) => Number(sesi.id))
-      .filter((id) => Number.isInteger(id) && id > 0);
-  }
-
-  return [];
+function sessionNumber(name: string): Sesi | undefined {
+  const match = /^\s*(?:sesi\s*)?([1-9]\d*)\s*$/i.exec(name);
+  return match ? Number(match[1]) as Sesi : undefined;
 }
 
-/**
- * Ambil nama dosen.
- */
-function getDosenNames(item: PenjadwalanApiItem): string[] {
-  if (Array.isArray(item.dosen)) {
-    return item.dosen.map((dosen) => dosen.nama);
-  }
-
-  if (Array.isArray(item.dosen_ids)) {
-    return item.dosen_ids.map((id) => String(id));
-  }
-
-  if (item.nama_dosen) {
-    return [item.nama_dosen];
-  }
-
-  return [];
+// The list endpoint returns `sesi: [1, 2]` (slot numbers), not IDs.
+// Other responses may return `sesi_ids` or session objects with IDs.
+function mapSesiIdsToNumbers(item: PenjadwalanApiItem, options: PenjadwalanFormOptionsApi): Sesi[] {
+  const byId = (id: number) => {
+    const option = options.sesi.find((s) => Number(s.id) === Number(id));
+    return option ? sessionNumber(option.nama) : undefined;
+  };
+  const values = Array.isArray(item.sesi_ids) && item.sesi_ids.length
+    ? item.sesi_ids.map(byId)
+    : safeArray(item.sesi).map((s) => typeof s === "number"
+      ? sessionNumber(String(s)) : byId(s.id));
+  return [...new Set(values.filter((v): v is Sesi => v !== undefined))].sort((a, b) => a - b);
 }
 
-/**
- * Ubah ID sesi BE menjadi nomor urut Sesi 1, 2, 3, dst.
- *
- * Urutan mengikuti data form-options BE.
- */
-function mapSesiIdsToNumbers(
-  sesiIds: number[],
-  options: PenjadwalanFormOptionsApi,
-): Sesi[] {
-  return sesiIds
-    .map((sesiId) => {
-      const index = options.sesi.findIndex(
-        (sesi) => Number(sesi.id) === Number(sesiId),
-      );
-
-      return index >= 0 ? index + 1 : null;
-    })
-    .filter(
-      (value): value is number => value !== null && value >= 1 && value <= 5,
-    ) as Sesi[];
+function getDosenNames(item: PenjadwalanApiItem, options: PenjadwalanFormOptionsApi): string[] {
+  if (Array.isArray(item.nama_dosen)) return item.nama_dosen.map(String);
+  if (typeof item.nama_dosen === "string" && item.nama_dosen) return [item.nama_dosen];
+  if (Array.isArray(item.dosen)) return item.dosen.map((dosen) => dosen.nama);
+  return safeArray(item.dosen_ids).map((id) =>
+    options.dosen.find((d) => Number(d.id) === Number(id))?.nama ?? String(id));
 }
 
 /**
@@ -152,7 +125,7 @@ function mapApiToJadwal(
   mataKuliah: MataKuliahApiItem[],
 ): Jadwal {
   const mataKuliahItem = safeArray(mataKuliah).find(
-    (data) => Number(data.id) === Number(item.matkul_id),
+    (data) => item.matkul_id != null ? Number(data.id) === Number(item.matkul_id) : String(data.kode) === String(item.kode_matkul),
   );
 
   const kelasItem = safeArray(options.kelas).find(
@@ -163,11 +136,11 @@ function mapApiToJadwal(
     (data) => Number(data.id) === Number(item.ruang_id),
   );
 
-  const sesiIds = getSesiIds(item);
+  const sesiNumbers = mapSesiIdsToNumbers(item, options);
 
-  const sesiNumbers = mapSesiIdsToNumbers(sesiIds, options);
-
-  const dosenNames = getDosenNames(item);
+  const dosenNames = getDosenNames(item, options).map((name) =>
+    options.dosen.find((dosen) => String(dosen.id) === name)?.nama ?? name,
+  );
 
   const kodeMK = item.kode_mk ?? item.kode_matkul ?? mataKuliahItem?.kode ?? "";
 
@@ -188,16 +161,20 @@ function mapApiToJadwal(
     namaMataKuliah: item.nama_matkul ?? mataKuliahItem?.nama ?? "",
 
     dosen: dosenNames.join(", "),
+    dosenList: dosenNames,
+    dosenIds: safeArray(item.dosen_ids).length ? item.dosen_ids : safeArray(item.dosen).length ? safeArray(item.dosen).map((d) => d.id) : options.dosen.filter((d) => dosenNames.includes(d.nama)).map((d) => Number(d.id)),
 
     kelas: item.kode_kelas ?? kelasItem?.kode_kelas ?? "",
 
     hari: normalizeHari(item.hari),
 
-    sesi: (sesiNumbers[0] ?? 1) as Sesi,
+    sesi: sesiNumbers,
 
     ruang: item.nama_ruang ?? ruangItem?.nama ?? "",
 
     sks: Number(item.sks ?? mataKuliahItem?.sks ?? 0),
+
+    kelompok: mataKuliahItem?.kelompok ?? mataKuliahItem?.jenis ?? "",
   };
 }
 
@@ -209,7 +186,7 @@ export function PenjadwalanPage() {
   const [formOptions, setFormOptions] =
     useState<PenjadwalanFormOptionsApi | null>(null);
 
-  const [, setMataKuliah] = useState<MataKuliahApiItem[]>([]);
+  const [mataKuliah, setMataKuliah] = useState<MataKuliahApiItem[]>([]);
 
   const [items, setItems] = useState<Jadwal[]>([]);
 
@@ -249,6 +226,7 @@ export function PenjadwalanPage() {
           safeArray(data).map((periode) => ({
             value: String(periode.id),
             label: periode.nama,
+            semester: periode.semester,
           })),
         );
       } catch (error) {
@@ -335,11 +313,13 @@ export function PenjadwalanPage() {
 
         setMataKuliah(normalizedMataKuliah);
 
-        setItems(
-          safeArray(jadwalData).map((item) =>
-            mapApiToJadwal(item, normalizedOptions, normalizedMataKuliah),
-          ),
+        const mapped = safeArray(jadwalData).map((item) =>
+          mapApiToJadwal(item, normalizedOptions, normalizedMataKuliah),
         );
+        setItems(mapped);
+        if (mapped.some((item) => item.sesi.length === 0)) {
+          setErrorMessage("Ada jadwal dengan sesi yang tidak dapat dipetakan dari API. Periksa data sesi kurikulum.");
+        }
       } catch (error) {
         if (cancelled) {
           return;
@@ -400,6 +380,31 @@ export function PenjadwalanPage() {
     [formOptions],
   );
 
+  const kelompokMataKuliah = useMemo(
+    () =>
+      Object.fromEntries(
+        mataKuliah.map((item) => [item.nama, item.kelompok || item.jenis || ""]),
+      ),
+    [mataKuliah],
+  );
+
+  const opsiSesi = useMemo(
+    () =>
+      safeArray(formOptions?.sesi).map((item, index) => ({
+        value: String(sessionNumber(item.nama) ?? index + 1),
+        label: item.nama || `Sesi ${index + 1}`,
+      })),
+    [formOptions],
+  );
+
+  // Nomor sesi dari form-options kurikulum aktif, bukan ID database.
+  const sesiHeatmap = useMemo(() => {
+    const numbers = safeArray(formOptions?.sesi)
+      .map((item) => sessionNumber(item.nama))
+      .filter((value): value is Sesi => value !== undefined);
+    return [...new Set(numbers)].sort((a, b) => a - b);
+  }, [formOptions]);
+
   const opsiDosen = useMemo(
     () => safeArray(formOptions?.dosen).map((item) => item.nama),
     [formOptions],
@@ -439,36 +444,45 @@ export function PenjadwalanPage() {
       (item) => item.nama === data.namaMataKuliah,
     );
 
-    const dosen = formOptions.dosen.find((item) => item.nama === data.dosen);
+    if (!matkul || !mataKuliah.some((m) => Number(m.id) === Number(matkul.id) && m.prodi === data.prodi)) return null;
 
+    const dosen = formOptions.dosen.find((item) => item.nama === data.dosen);
+    // A schedule may have a team of lecturers. Keep all existing IDs when editing
+    // an unchanged team, rather than collapsing it to a single lecturer.
+    const existingDosen = editItem?.dosen === data.dosen
+      ? formOptions.dosen.filter((item) => editItem.dosenIds?.includes(Number(item.id)))
+      : [];
+    const dosenTerpilih = existingDosen.length ? existingDosen : dosen ? [dosen] : [];
     const kelas = formOptions.kelas.find(
       (item) => item.kode_kelas === data.kelas,
     );
 
+    if (!kelas || kelas.prodi !== data.prodi) return null;
+
     const ruang = formOptions.ruang.find((item) => item.nama === data.ruang);
 
-    const sesiIndex = Number(data.sesi);
+    const sesiTerpilih = data.sesi
+      .map((value) => formOptions.sesi.find((s) => sessionNumber(s.nama) === Number(value)))
+      .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-    const sesi = formOptions.sesi[sesiIndex - 1];
-
-    if (!matkul || !dosen || !kelas || !ruang || !sesi) {
+    if (
+      !matkul ||
+      dosenTerpilih.length === 0 ||
+      !kelas ||
+      !ruang ||
+      sesiTerpilih.length !== data.sesi.length
+    ) {
       return null;
     }
 
     return {
       kurikulum_id: Number(periodeId),
-
       matkul_id: Number(matkul.id),
-
       ruang_id: Number(ruang.id),
-
       kelas_id: Number(kelas.id),
-
       hari: data.hari,
-
-      sesi_ids: [Number(sesi.id)],
-
-      dosen_ids: [Number(dosen.id)],
+      sesi_ids: sesiTerpilih.map((item) => Number(item.id)),
+      dosen_ids: dosenTerpilih.map((item) => Number(item.id)),
     };
   };
 
@@ -483,13 +497,14 @@ export function PenjadwalanPage() {
       {
         hari: data.hari as Hari,
 
-        sesi: Number(data.sesi) as Sesi,
+        sesi: data.sesi.map(Number) as Sesi[],
 
         ruang: data.ruang,
 
         kelas: data.kelas,
 
         dosen: data.dosen,
+        dosenList: editItem?.dosen === data.dosen ? editItem.dosenList : [data.dosen],
       },
       ignoreId,
     );
@@ -499,7 +514,7 @@ export function PenjadwalanPage() {
     }
 
     setErrorMessage(
-      `Bentrok dengan ${bentrok[0].namaMataKuliah} (${bentrok[0].kelas}, ${bentrok[0].ruang}) di ${data.hari} sesi ${data.sesi}.`,
+      `Bentrok dengan ${bentrok[0].namaMataKuliah} (${bentrok[0].kelas}, ${bentrok[0].ruang}) di ${data.hari}, sesi ${bentrok[0].sesi.join(", ")}.`,
     );
 
     return false;
@@ -668,7 +683,7 @@ export function PenjadwalanPage() {
 
     hari: item.hari,
 
-    sesi: String(item.sesi),
+    sesi: item.sesi.map(String),
 
     ruang: item.ruang,
   });
@@ -737,7 +752,7 @@ export function PenjadwalanPage() {
 
       width: "w-[8%]",
 
-      render: (item) => item.sesi,
+      render: (item) => item.sesi.join(", "),
     },
 
     {
@@ -808,6 +823,7 @@ export function PenjadwalanPage() {
 
         {/* PREVIEW */}
         <PreviewPenjadwalan
+          sesiList={sesiHeatmap}
           jadwal={visible}
           hasPeriode={hasPeriode}
           opsiRuang={opsiRuang}
@@ -847,6 +863,11 @@ export function PenjadwalanPage() {
         isOpen={isAddOpen}
         initialData={prefill ?? undefined}
         opsiMataKuliah={opsiMataKuliah}
+        mataKuliahDetail={mataKuliah}
+        kelasDetail={formOptions?.kelas ?? []}
+        semesterPeriode={periodeOptions.find((p) => p.value === periodeId)?.semester ?? ""}
+        kelompokMataKuliah={kelompokMataKuliah}
+        opsiSesi={opsiSesi}
         opsiDosen={opsiDosen}
         opsiKelas={opsiKelas}
         opsiRuang={opsiRuang}
@@ -862,6 +883,11 @@ export function PenjadwalanPage() {
         isOpen={Boolean(editItem)}
         initialData={editItem ? toFormData(editItem) : undefined}
         opsiMataKuliah={opsiMataKuliah}
+        mataKuliahDetail={mataKuliah}
+        kelasDetail={formOptions?.kelas ?? []}
+        semesterPeriode={periodeOptions.find((p) => p.value === periodeId)?.semester ?? ""}
+        kelompokMataKuliah={kelompokMataKuliah}
+        opsiSesi={opsiSesi}
         opsiDosen={opsiDosen}
         opsiKelas={opsiKelas}
         opsiRuang={opsiRuang}

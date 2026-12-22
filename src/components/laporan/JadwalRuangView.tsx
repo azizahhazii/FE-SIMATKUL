@@ -92,10 +92,9 @@ function mapBackendRuangToLaporan(
         sesiAkhir: sesiAkhir,
       };
 
-      for (const s of sesiList) {
-        if (sesiMap[s] && sesiMap[s][hari]) {
-          sesiMap[s][hari].push(cellData);
-        }
+      // The matrix renders the full range with rowSpan. Store only at its start.
+      if (sesiMap[sesiAwal]?.[hari]) {
+        sesiMap[sesiAwal][hari].push(cellData);
       }
     }
 
@@ -198,7 +197,7 @@ function buildRuangHeatmapRows(
                   dosen: dosenNama,
                   kelas: kelasNama,
                   hari: hari as Hari,
-                  sesi: s as Sesi,
+                  sesi: [s as Sesi],
                   ruang: row.info.nama || "",
                   sks: endSesi - startSesi + 1,
                 });

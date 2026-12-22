@@ -37,6 +37,7 @@ function mapKurikulumToPeriode(
   return {
     id: String(item.id),
     nama: item.nama,
+    semester: item.semester,
     jumlahKurikulum: item.total_mata_kuliah,
     jumlahRuang: item.total_ruang,
     jumlahDosen: item.total_dosen,

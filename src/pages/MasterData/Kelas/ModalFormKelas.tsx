@@ -8,7 +8,7 @@ import {
 } from "../../../components/master-data/ProdiFilterCards";
 
 import {
-  SEMESTER_OPTIONS,
+  getSemesterOptions,
   JUMLAH_KELAS_OPTIONS,
 } from "../../../components/master-data/formOptions";
 
@@ -21,6 +21,7 @@ export interface KelasFormData {
 
 interface ModalFormKelasProps {
   isOpen: boolean;
+  periodeSemester: string;
   mode: "tambah" | "edit";
   initialData?: KelasFormData;
   namaKelas?: string;
@@ -37,6 +38,7 @@ const EMPTY_FORM: KelasFormData = {
 
 export function ModalFormKelas({
   isOpen,
+  periodeSemester,
   mode,
   initialData,
   namaKelas,
@@ -55,13 +57,15 @@ export function ModalFormKelas({
     setIsSubmitting(false);
   }, [isOpen, initialData]);
 
+  const semesterOptions = getSemesterOptions(periodeSemester);
+
   const handleSubmit = async () => {
     if (isSubmitting) return;
 
     setErrorMessage("");
 
-    if (!form.semester) {
-      setErrorMessage("Semester harus dipilih.");
+    if (!semesterOptions.some((option) => option.value === form.semester)) {
+      setErrorMessage("Semester harus sesuai dengan periode akademik.");
       return;
     }
 
@@ -142,7 +146,7 @@ export function ModalFormKelas({
       <SelectField
         label="Semester"
         placeholder="pilih semester"
-        options={SEMESTER_OPTIONS}
+        options={semesterOptions}
         value={form.semester}
         onChange={(semester) =>
           setForm((prev) => ({

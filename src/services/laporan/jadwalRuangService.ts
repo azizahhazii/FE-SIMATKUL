@@ -70,7 +70,7 @@ export async function getJadwalRuangApi(
     return [];
   } catch (error) {
     console.warn("Gagal mengambil data jadwal ruang dari BE:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -121,7 +121,7 @@ export function mapBackendRuangToJadwal(
           kelas: item.kode_kelas ?? "",
           matkul: item.nama_matkul ?? "",
           hari: capitalizeHari(item.hari),
-          sesi: Number(s),
+          sesi: [Number(s)],
           sks: 1,
         } as unknown as Jadwal);
       }

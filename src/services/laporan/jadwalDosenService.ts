@@ -44,7 +44,7 @@ export async function getJadwalDosenApi(
     return Array.isArray(response?.data) ? response.data : [];
   } catch (error) {
     console.warn("Gagal mengambil data dari API dosen:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -189,7 +189,7 @@ export async function getJadwalDosen(
     return mappedData;
   } catch (error) {
     console.warn("Gagal mengambil data jadwal dosen dari BE:", error);
-    return [];
+    throw error;
   }
 }
 
@@ -263,7 +263,7 @@ export function mapBackendDosenToJadwal(
           matkul: item.nama_matkul || "-",
           namaMataKuliah: item.nama_matkul || "-",
           hari: normalizeHari(item.hari),
-          sesi: Number(s),
+          sesi: [Number(s)],
           sks: sksPerSlot,
         } as unknown as Jadwal);
       }

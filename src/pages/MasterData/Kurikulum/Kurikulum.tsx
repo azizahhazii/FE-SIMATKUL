@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useOutletContext } from "react-router-dom";
+import type { MasterDataOutletContext } from "../../../layouts/MasterDataDetailLayout";
 
 import { MasterDataToolbar } from "../../../components/master-data/MasterDataToolbar";
 import {
@@ -76,6 +77,7 @@ function mapFormToPayload(data: MataKuliahFormData): MataKuliahPayload {
 }
 
 export function Kurikulum() {
+  const { periode } = useOutletContext<MasterDataOutletContext>();
   const { periodeId } = useParams<{
     periodeId: string;
   }>();
@@ -292,6 +294,7 @@ export function Kurikulum() {
           TAMBAH
       ===================================================== */}
       <ModalFormMataKuliah
+        periodeSemester={periode.semester}
         mode="tambah"
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
@@ -302,6 +305,7 @@ export function Kurikulum() {
           EDIT
       ===================================================== */}
       <ModalFormMataKuliah
+        periodeSemester={periode.semester}
         mode="edit"
         isOpen={Boolean(editItem)}
         initialData={editItem ?? undefined}

@@ -1,7 +1,6 @@
 import {
   HARI_LIST,
   SESI_LIST,
-  TOTAL_SLOT,
   type HeatmapRow,
   type Jadwal,
   type PreviewMode,
@@ -22,25 +21,37 @@ export function buildHeatmapRows(
   jadwal: Jadwal[],
   mode: PreviewMode,
   resourceLabels: string[] = [],
+  sesiList: number[] = [...SESI_LIST],
 ): HeatmapRow[] {
+  const sessions = [...new Set(sesiList)]
+    .filter((s) => Number.isInteger(s) && s > 0)
+    .sort((a, b) => a - b);
+  const totalSlot = HARI_LIST.length * sessions.length;
   const groups = new Map<string, Jadwal[]>();
 
   // Semua resource dari master data tetap tampil walaupun belum punya jadwal.
   for (const label of resourceLabels) {
-    if (label) {
-      groups.set(label, []);
+    if (label != null && String(label).trim()) {
+      groups.set(String(label), []);
     }
   }
 
   for (const item of jadwal) {
-    const key =
-      mode === "ruang"
-        ? item.ruang
-        : mode === "kelas"
-          ? item.kelas
-          : item.dosen;
-
-    groups.set(key, [...(groups.get(key) ?? []), item]);
+    const keys =
+      mode === "dosen" && item.dosenList?.length
+        ? item.dosenList
+        : [
+            mode === "ruang"
+              ? item.ruang
+              : mode === "kelas"
+                ? item.kelas
+                : item.dosen,
+          ];
+    for (const rawKey of new Set(keys)) {
+      if (rawKey == null || !String(rawKey).trim()) continue;
+      const key = String(rawKey);
+      groups.set(key, [...(groups.get(key) ?? []), item]);
+    }
   }
 
   return [...groups.entries()]
@@ -49,9 +60,9 @@ export function buildHeatmapRows(
 
       const slotJadwal: Record<string, Jadwal[]> = {};
 
-      // Buat semua 25 slot terlebih dahulu.
+      // Buat slot berdasarkan sesi kurikulum aktif.
       for (const hari of HARI_LIST) {
-        for (const sesi of SESI_LIST) {
+        for (const sesi of sessions) {
           const key = slotKey(hari, sesi);
 
           slots[key] = 0;
@@ -62,16 +73,21 @@ export function buildHeatmapRows(
 
       // Masukkan jadwal ke slot yang sesuai.
       for (const item of items) {
-        const key = slotKey(item.hari, item.sesi);
+        // Satu jadwal dapat menggunakan satu sesi (teori) atau
+        // dua sesi berurutan (praktikum).
+        for (const sesi of item.sesi) {
+          if (!sessions.includes(sesi)) continue;
+          const key = slotKey(item.hari, sesi);
 
-        slots[key] = (slots[key] ?? 0) + 1;
+          slots[key] = (slots[key] ?? 0) + 1;
 
-        slotJadwal[key] = [...(slotJadwal[key] ?? []), item];
+          slotJadwal[key] = [...(slotJadwal[key] ?? []), item];
+        }
       }
 
       const terisi = Object.values(slots).filter((n) => n > 0).length;
 
-      const okupansi = Math.round((terisi / TOTAL_SLOT) * 100);
+      const okupansi = totalSlot ? Math.round((terisi / totalSlot) * 100) : 0;
 
       const totalSks = items.reduce((sum, item) => sum + item.sks, 0);
 
@@ -92,17 +108,24 @@ export function buildHeatmapRows(
 
 export function cariBentrok(
   jadwal: Jadwal[],
-  kandidat: Pick<Jadwal, "hari" | "sesi" | "ruang" | "kelas" | "dosen">,
+  kandidat: Pick<
+    Jadwal,
+    "hari" | "sesi" | "ruang" | "kelas" | "dosen" | "dosenList"
+  >,
   ignoreId?: string,
 ): Jadwal[] {
+  const sesiKandidat = new Set(kandidat.sesi);
+
   return jadwal.filter(
     (item) =>
       item.id !== ignoreId &&
       item.hari === kandidat.hari &&
-      item.sesi === kandidat.sesi &&
+      item.sesi.some((sesi) => sesiKandidat.has(sesi)) &&
       (item.ruang === kandidat.ruang ||
         item.kelas === kandidat.kelas ||
-        item.dosen === kandidat.dosen),
+        (item.dosenList ?? [item.dosen]).some((nama) =>
+          (kandidat.dosenList ?? [kandidat.dosen]).includes(nama),
+        )),
   );
 }
 
@@ -115,7 +138,7 @@ interface SlotUsage {
 export function getSlotUsage(
   jadwal: Jadwal[],
   hari: string,
-  sesi: string,
+  sesi: string[],
 ): SlotUsage {
   const usage: SlotUsage = {
     dosen: new Set(),
@@ -123,16 +146,19 @@ export function getSlotUsage(
     ruang: new Set(),
   };
 
-  if (!hari || !sesi) {
+  if (!hari || sesi.length === 0) {
     return usage;
   }
 
+  const sesiDipilih = new Set(sesi.map(Number));
+
   for (const item of jadwal) {
-    if (item.hari === hari && String(item.sesi) === sesi) {
-      usage.dosen.add(item.dosen);
-
+    if (
+      item.hari === hari &&
+      item.sesi.some((nomor) => sesiDipilih.has(nomor))
+    ) {
+      for (const nama of item.dosenList ?? [item.dosen]) usage.dosen.add(nama);
       usage.kelas.add(item.kelas);
-
       usage.ruang.add(item.ruang);
     }
   }
