@@ -69,6 +69,11 @@ function isPraktikum(kelompok: string): boolean {
   return kelompok.trim().toLowerCase().includes("prakt");
 }
 
+function isKelasPraktikum(kelasNama: string, kodeKelas: string): boolean {
+  const target = (kelasNama || kodeKelas).trim();
+  return /\d$/.test(target);
+}
+
 export function ModalFormJadwal({
   isOpen,
   mode,
@@ -108,10 +113,22 @@ export function ModalFormJadwal({
     [kelasDetail, form.prodi, semesterPeriode],
   );
   const matkulDipilih = matkulTersedia.find((m) => m.nama === form.namaMataKuliah);
-  const kelasCocok = kelasTersedia.filter((k) =>
-    !matkulDipilih || Number(k.semester) === Number(matkulDipilih.semester));
-  const kelompok = kelompokMataKuliah[form.namaMataKuliah] ?? "";
+  const kelompok =
+    matkulDipilih?.kelompok ||
+    matkulDipilih?.jenis ||
+    kelompokMataKuliah[form.namaMataKuliah] ||
+    "";
   const praktikum = isPraktikum(kelompok);
+  const kelasCocok = kelasTersedia.filter((k) => {
+    if (matkulDipilih && Number(k.semester) !== Number(matkulDipilih.semester)) {
+      return false;
+    }
+    if (!matkulDipilih) {
+      return true;
+    }
+    const kelasPraktikum = isKelasPraktikum(k.kelas, k.kode_kelas);
+    return praktikum ? kelasPraktikum : !kelasPraktikum;
+  });
   const jumlahSesiWajib = praktikum ? 2 : 1;
 
   const jadwalUntukConflict = useMemo(
@@ -159,7 +176,9 @@ export function ModalFormJadwal({
     }
 
     if (!matkulDipilih || !kelasCocok.some((k) => k.kode_kelas === form.kelas)) {
-      setFormError("Mata kuliah dan kelas harus sesuai prodi dan semester kurikulum.");
+      setFormError(
+        "Mata kuliah dan kelas harus sesuai prodi, semester kurikulum, dan jenis kelas (Teori/Praktikum).",
+      );
       return;
     }
 

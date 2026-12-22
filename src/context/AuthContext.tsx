@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { ApiError } from "../lib/axios";
 import { loginApi, type AuthUser } from "../services/api";
@@ -48,12 +48,30 @@ function getStoredUser(): StoredUser | null {
   }
 }
 
+function isJwtExpired(token: string): boolean {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(
+      base64.length + ((4 - (base64.length % 4)) % 4),
+      "=",
+    );
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    if (typeof payload.exp !== "number") return false;
+    return payload.exp * 1000 <= Date.now();
+  } catch {
+    return false;
+  }
+}
+
 function getStoredToken(): string | null {
   const token = localStorage.getItem("simatkul_token");
 
-  if (!token || token === "dummy-token") {
-    if (token === "dummy-token") {
+  if (!token || token === "dummy-token" || isJwtExpired(token)) {
+    if (token) {
       localStorage.removeItem("simatkul_token");
+      localStorage.removeItem("simatkul_user");
     }
 
     return null;
@@ -75,6 +93,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      localStorage.removeItem("simatkul_token");
+      localStorage.removeItem("simatkul_user");
+      localStorage.removeItem(GUEST_SESSION_KEY);
+      setUser(null);
+      setIsAuthenticated(false);
+      setError("Sesi login Anda telah berakhir. Silakan login kembali.");
+    };
+
+    window.addEventListener("simatkul:unauthorized", handleUnauthorized);
+    return () =>
+      window.removeEventListener("simatkul:unauthorized", handleUnauthorized);
+  }, []);
 
   async function login(username: string, password: string) {
     setIsLoading(true);

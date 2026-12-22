@@ -21,6 +21,7 @@ import { exportMatrixToExcel } from "../../utils/exportExcel";
 import { JadwalMatrixTable } from "./JadwalMatrixTable";
 import { LaporanToolbar } from "./LaporanToolbar";
 import type { LaporanOutletContext } from "../../layouts/LaporanLayout";
+import { useAlert } from "../../context/AlertContext";
 
 const HARI_KERJA: Hari[] = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
 
@@ -109,6 +110,7 @@ function mapBackendKelasToLaporan(
 
 export function JadwalKelasView() {
   const context = useOutletContext<LaporanOutletContext>();
+  const { showAlert } = useAlert();
   const periodeId = context?.periodeId;
 
   // Validasi ketat pemilihan periode
@@ -162,9 +164,19 @@ export function JadwalKelasView() {
     if (!isPeriodeSelected) return;
     try {
       await exportJadwalKelasExcel(periodeId);
+      showAlert({
+        status: "success",
+        title: "Ekspor berhasil",
+        description: "Laporan jadwal kelas berhasil diekspor ke Excel.",
+      });
     } catch {
       if (safeData.length > 0) {
         exportMatrixToExcel(safeData, `Laporan_Jadwal_Kelas_${periodeId}`);
+        showAlert({
+          status: "success",
+          title: "Ekspor berhasil",
+          description: "Laporan jadwal kelas berhasil diekspor ke Excel.",
+        });
       }
     }
   };

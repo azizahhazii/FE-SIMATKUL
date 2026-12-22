@@ -11,6 +11,7 @@ import { ModalHapusData } from "../../../components/master-data/ModalHapusData";
 import { ModalFormRuangan, type RuanganFormData } from "./ModalFormRuangan";
 
 import type { MasterDataOutletContext } from "../../../layouts/MasterDataDetailLayout";
+import { useAlert } from "../../../context/AlertContext";
 
 import {
   createRuangApi,
@@ -34,6 +35,7 @@ function mapApiToItem(item: RuangApiItem): RuanganItem {
 
 export function Ruangan() {
   const { periode } = useOutletContext<MasterDataOutletContext>();
+  const { showAlert } = useAlert();
 
   const [items, setItems] = useState<RuanganItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -91,6 +93,11 @@ export function Ruangan() {
     });
 
     setItems((prev) => [...prev, mapApiToItem(created)]);
+    showAlert({
+      status: "success",
+      title: "Ruangan ditambahkan",
+      description: `${data.nama.trim()} berhasil ditambahkan.`,
+    });
   };
 
   /**
@@ -112,6 +119,11 @@ export function Ruangan() {
     );
 
     setEditItem(null);
+    showAlert({
+      status: "success",
+      title: "Ruangan diperbarui",
+      description: `Data ${data.nama.trim()} berhasil disimpan.`,
+    });
   };
 
   /**
@@ -124,16 +136,27 @@ export function Ruangan() {
 
     try {
       await deleteRuangApi(deleteItem.id);
+      const deletedName = deleteItem.nama;
 
       setItems((prev) => prev.filter((item) => item.id !== deleteItem.id));
 
       setDeleteItem(null);
+      showAlert({
+        status: "success",
+        title: "Ruangan dihapus",
+        description: `${deletedName} berhasil dihapus.`,
+      });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal menghapus data ruang.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal menghapus data ruang.";
+      setErrorMessage(message);
 
       setDeleteItem(null);
+      showAlert({
+        status: "error",
+        title: "Gagal menghapus ruangan",
+        description: message,
+      });
     }
   };
 

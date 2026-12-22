@@ -15,9 +15,11 @@ import {
 
 import { LaporanToolbar } from "./LaporanToolbar";
 import type { LaporanOutletContext } from "../../layouts/LaporanLayout";
+import { useAlert } from "../../context/AlertContext";
 
 export function AdminJadwalDosenView() {
   const { periodeId } = useOutletContext<LaporanOutletContext>();
+  const { showAlert } = useAlert();
 
   const [dosenData, setDosenData] = useState<BackendDosenJadwal[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -68,8 +70,19 @@ export function AdminJadwalDosenView() {
     if (!periodeId) return;
     try {
       await exportJadwalDosenExcelApi(periodeId);
+      showAlert({
+        status: "success",
+        title: "Ekspor berhasil",
+        description: "Laporan jadwal dosen berhasil diekspor ke Excel.",
+      });
     } catch (error) {
       console.error("Gagal export excel:", error);
+      showAlert({
+        status: "error",
+        title: "Ekspor gagal",
+        description:
+          error instanceof Error ? error.message : "Gagal mengekspor laporan jadwal dosen.",
+      });
     }
   };
 

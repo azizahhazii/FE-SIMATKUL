@@ -11,6 +11,7 @@ import { ModalHapusData } from "../../../components/master-data/ModalHapusData";
 import { ModalFormDosen, type DosenFormData } from "./ModalFormDosen";
 
 import type { MasterDataOutletContext } from "../../../layouts/MasterDataDetailLayout";
+import { useAlert } from "../../../context/AlertContext";
 
 import {
   createDosenApi,
@@ -23,17 +24,22 @@ import {
 interface DosenItem {
   id: string;
   nama: string;
+  nidn: string;
+  jabatan_akademik: string;
 }
 
 function mapApiToItem(item: DosenApiItem): DosenItem {
   return {
     id: String(item?.id ?? ""),
     nama: String(item?.nama ?? ""),
+    nidn: String(item?.nidn ?? ""),
+    jabatan_akademik: String(item?.jabatan_akademik ?? ""),
   };
 }
 
 export function Dosen() {
   const { periode } = useOutletContext<MasterDataOutletContext>();
+  const { showAlert } = useAlert();
 
   const [items, setItems] = useState<DosenItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -70,7 +76,9 @@ export function Dosen() {
   // Pencarian mengabaikan kapitalisasi dan spasi di awal/akhir kata kunci.
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase("id-ID");
   const filtered = items.filter((item) =>
-    item.nama.toLocaleLowerCase("id-ID").includes(normalizedQuery),
+    [item.nama, item.nidn, item.jabatan_akademik].some((field) =>
+      field.toLocaleLowerCase("id-ID").includes(normalizedQuery),
+    ),
   );
 
   const handleAdd = async (data: DosenFormData) => {
@@ -78,9 +86,16 @@ export function Dosen() {
 
     const created = await createDosenApi(periode.id, {
       nama: data.nama.trim(),
+      nidn: data.nidn.trim(),
+      jabatan_akademik: data.jabatan_akademik.trim(),
     });
 
     setItems((previous) => [...previous, mapApiToItem(created)]);
+    showAlert({
+      status: "success",
+      title: "Dosen ditambahkan",
+      description: `${data.nama.trim()} berhasil ditambahkan.`,
+    });
   };
 
   const handleEdit = async (data: DosenFormData) => {
@@ -88,16 +103,22 @@ export function Dosen() {
 
     setErrorMessage("");
 
-    // Endpoint PUT hanya menerima field yang memang digunakan BE: nama.
     const updated = await updateDosenApi(editItem.id, {
       nama: data.nama.trim(),
+      nidn: data.nidn.trim(),
+      jabatan_akademik: data.jabatan_akademik.trim(),
     });
 
     // Beberapa respons BE dapat mengembalikan data null setelah update sukses.
     // Gunakan data form sebagai fallback agar tabel tidak crash.
     const updatedItem: DosenItem = updated
       ? mapApiToItem(updated)
-      : { ...editItem, nama: data.nama.trim() };
+      : {
+          ...editItem,
+          nama: data.nama.trim(),
+          nidn: data.nidn.trim(),
+          jabatan_akademik: data.jabatan_akademik.trim(),
+        };
 
     setItems((previous) =>
       previous.map((item) =>
@@ -106,6 +127,11 @@ export function Dosen() {
     );
 
     setEditItem(null);
+    showAlert({
+      status: "success",
+      title: "Dosen diperbarui",
+      description: `Data ${data.nama.trim()} berhasil disimpan.`,
+    });
   };
 
   const handleDelete = async () => {
@@ -115,15 +141,26 @@ export function Dosen() {
 
     try {
       await deleteDosenApi(deleteItem.id);
+      const deletedName = deleteItem.nama;
       setItems((previous) =>
         previous.filter((item) => item.id !== deleteItem.id),
       );
       setDeleteItem(null);
+      showAlert({
+        status: "success",
+        title: "Dosen dihapus",
+        description: `${deletedName} berhasil dihapus.`,
+      });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal menghapus data dosen.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal menghapus data dosen.";
+      setErrorMessage(message);
       setDeleteItem(null);
+      showAlert({
+        status: "error",
+        title: "Gagal menghapus dosen",
+        description: message,
+      });
     }
   };
 
@@ -132,6 +169,18 @@ export function Dosen() {
       key: "nama",
       header: "Nama Dosen",
       render: (item) => item.nama,
+    },
+    {
+      key: "nidn",
+      header: "NIDN",
+      width: "w-[20%]",
+      render: (item) => item.nidn || "-",
+    },
+    {
+      key: "jabatan_akademik",
+      header: "Jabatan Akademik",
+      width: "w-[22%]",
+      render: (item) => item.jabatan_akademik || "-",
     },
     {
       key: "aksi",
@@ -193,6 +242,8 @@ export function Dosen() {
           editItem
             ? {
                 nama: editItem.nama,
+                nidn: editItem.nidn,
+                jabatan_akademik: editItem.jabatan_akademik,
               }
             : undefined
         }

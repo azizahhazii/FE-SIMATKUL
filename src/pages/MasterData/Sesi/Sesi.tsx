@@ -11,6 +11,7 @@ import { ModalHapusData } from "../../../components/master-data/ModalHapusData";
 import { ModalFormSesi, type SesiFormData } from "./ModalFormSesi";
 
 import type { MasterDataOutletContext } from "../../../layouts/MasterDataDetailLayout";
+import { useAlert } from "../../../context/AlertContext";
 
 import {
   createSesiApi,
@@ -101,6 +102,7 @@ function normalizeItems(items: SesiItem[]): SesiItem[] {
 
 export function Sesi() {
   const { periode } = useOutletContext<MasterDataOutletContext>();
+  const { showAlert } = useAlert();
 
   const [items, setItems] = useState<SesiItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -184,10 +186,20 @@ export function Sesi() {
       setItems((prev) => normalizeItems([...prev, newItem]));
 
       setIsAddOpen(false);
+      showAlert({
+        status: "success",
+        title: "Sesi ditambahkan",
+        description: `Sesi ${newItem.jamMulai} - ${newItem.jamBerakhir} berhasil ditambahkan.`,
+      });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal menambahkan data sesi.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal menambahkan data sesi.";
+      setErrorMessage(message);
+      showAlert({
+        status: "error",
+        title: "Gagal menambahkan sesi",
+        description: message,
+      });
     }
   };
 
@@ -220,10 +232,20 @@ export function Sesi() {
       );
 
       setEditItem(null);
+      showAlert({
+        status: "success",
+        title: "Sesi diperbarui",
+        description: `Perubahan sesi ${updatedItem.jamMulai} - ${updatedItem.jamBerakhir} berhasil disimpan.`,
+      });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal mengubah data sesi.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal mengubah data sesi.";
+      setErrorMessage(message);
+      showAlert({
+        status: "error",
+        title: "Gagal mengubah sesi",
+        description: message,
+      });
     }
   };
 
@@ -237,16 +259,27 @@ export function Sesi() {
 
     try {
       await deleteSesiApi(deleteItem.id);
+      const deletedLabel = deleteItem.nomor;
 
       setItems((prev) =>
         normalizeItems(prev.filter((item) => item.id !== deleteItem.id)),
       );
 
       setDeleteItem(null);
+      showAlert({
+        status: "success",
+        title: "Sesi dihapus",
+        description: `${deletedLabel} berhasil dihapus.`,
+      });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal menghapus data sesi.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal menghapus data sesi.";
+      setErrorMessage(message);
+      showAlert({
+        status: "error",
+        title: "Gagal menghapus sesi",
+        description: message,
+      });
     }
   };
 

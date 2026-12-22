@@ -5,6 +5,8 @@ import { ModalForm } from "../../../components/master-data/ModalForm";
 
 export interface DosenFormData {
   nama: string;
+  nidn: string;
+  jabatan_akademik: string;
 }
 
 interface ModalFormDosenProps {
@@ -17,6 +19,8 @@ interface ModalFormDosenProps {
 
 const EMPTY_FORM: DosenFormData = {
   nama: "",
+  nidn: "",
+  jabatan_akademik: "",
 };
 
 export function ModalFormDosen({
@@ -36,6 +40,10 @@ export function ModalFormDosen({
     // Normalisasi data dari BE agar nilai null/undefined tidak masuk ke Input.
     setForm({
       nama: String(initialData?.nama ?? ""),
+      nidn: String(initialData?.nidn ?? "")
+        .replace(/\D/g, "")
+        .slice(0, 10),
+      jabatan_akademik: String(initialData?.jabatan_akademik ?? ""),
     });
     setErrorMessage("");
     setIsSubmitting(false);
@@ -48,16 +56,33 @@ export function ModalFormDosen({
 
     // Tetap aman meskipun data awal dari BE tidak lengkap.
     const nama = String(form?.nama ?? "").trim();
+    const nidn = String(form?.nidn ?? "").trim();
+    const jabatan_akademik = String(form?.jabatan_akademik ?? "").trim();
 
     if (!nama) {
       setErrorMessage("Nama dosen tidak boleh kosong.");
       return;
     }
 
+    if (!nidn) {
+      setErrorMessage("NIDN tidak boleh kosong.");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(nidn)) {
+      setErrorMessage("NIDN harus terdiri dari 10 digit angka.");
+      return;
+    }
+
+    if (!jabatan_akademik) {
+      setErrorMessage("Jabatan akademik tidak boleh kosong.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      await onSave({ nama });
+      await onSave({ nama, nidn, jabatan_akademik });
       onClose();
     } catch (error) {
       setErrorMessage(
@@ -107,6 +132,37 @@ export function ModalFormDosen({
         }
         disabled={isSubmitting}
       />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Input
+          label="NIDN"
+          placeholder="Masukkan 10 digit NIDN"
+          inputMode="numeric"
+          maxLength={10}
+          value={form.nidn}
+          onChange={(event) => {
+            const digitsOnly = event.target.value.replace(/\D/g, "").slice(0, 10);
+            setForm((previous) => ({
+              ...previous,
+              nidn: digitsOnly,
+            }));
+          }}
+          disabled={isSubmitting}
+        />
+
+        <Input
+          label="Jabatan Akademik"
+          placeholder="contoh: Lektor"
+          value={form.jabatan_akademik}
+          onChange={(event) =>
+            setForm((previous) => ({
+              ...previous,
+              jabatan_akademik: event.target.value,
+            }))
+          }
+          disabled={isSubmitting}
+        />
+      </div>
     </ModalForm>
   );
 }

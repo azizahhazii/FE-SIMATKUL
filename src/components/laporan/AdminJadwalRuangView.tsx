@@ -16,9 +16,11 @@ import {
 import { LaporanToolbar } from "./LaporanToolbar";
 
 import type { LaporanOutletContext } from "../../layouts/LaporanLayout";
+import { useAlert } from "../../context/AlertContext";
 
 export function AdminJadwalRuangView() {
   const { periodeId } = useOutletContext<LaporanOutletContext>();
+  const { showAlert } = useAlert();
 
   const [ruangData, setRuangData] = useState<BackendRuangJadwal[]>([]);
   const [selectedRuangId, setSelectedRuangId] = useState<string | undefined>(
@@ -112,9 +114,18 @@ export function AdminJadwalRuangView() {
     if (!periodeId) return;
     try {
       await exportJadwalRuangExcel(periodeId);
+      showAlert({
+        status: "success",
+        title: "Ekspor berhasil",
+        description: "Laporan jadwal ruangan berhasil diekspor ke Excel.",
+      });
     } catch (err) {
       console.error(err);
-      alert("Gagal mengunduh file Excel");
+      showAlert({
+        status: "error",
+        title: "Ekspor gagal",
+        description: "Gagal mengunduh file Excel jadwal ruangan.",
+      });
     }
   };
 

@@ -1,12 +1,14 @@
+import { AlertProvider } from "./context/AlertContext";
 import { AuthProvider } from "./context/AuthContext";
 import { AppRoutes } from "./routes";
 
 function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
-
+    <AlertProvider>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </AlertProvider>
   );
 }
 

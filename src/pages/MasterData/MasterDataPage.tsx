@@ -12,6 +12,7 @@ import {
 import { ModalHapusData } from "../../components/master-data/ModalHapusData";
 
 import type { PeriodeAkademik } from "../../types/periodeAkademik";
+import { useAlert } from "../../context/AlertContext";
 
 import {
   createKurikulumApi,
@@ -41,6 +42,7 @@ function mapKurikulumToPeriode(
 
 export function MasterDataPage() {
   const navigate = useNavigate();
+  const { showAlert } = useAlert();
 
   const [items, setItems] = useState<PeriodeAkademik[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -128,12 +130,22 @@ export function MasterDataPage() {
       );
 
       setItems((prev) => [mapKurikulumToPeriode(created), ...prev]);
+      showAlert({
+        status: "success",
+        title: "Periode akademik ditambahkan",
+        description: `${created.nama} berhasil dibuat.`,
+      });
     } catch (error) {
-      setErrorMessage(
+      const message =
         error instanceof Error
           ? error.message
-          : "Gagal menambahkan periode akademik.",
-      );
+          : "Gagal menambahkan periode akademik.";
+      setErrorMessage(message);
+      showAlert({
+        status: "error",
+        title: "Gagal menambahkan periode",
+        description: message,
+      });
     }
   };
 
@@ -164,12 +176,22 @@ export function MasterDataPage() {
 
       setItems(updated.map(mapKurikulumToPeriode));
       setEditItem(null);
+      showAlert({
+        status: "success",
+        title: "Periode akademik diperbarui",
+        description: "Perubahan periode akademik berhasil disimpan.",
+      });
     } catch (error) {
-      setErrorMessage(
+      const message =
         error instanceof Error
           ? error.message
-          : "Gagal memperbarui periode akademik.",
-      );
+          : "Gagal memperbarui periode akademik.";
+      setErrorMessage(message);
+      showAlert({
+        status: "error",
+        title: "Gagal memperbarui periode",
+        description: message,
+      });
     }
   };
 
@@ -183,16 +205,27 @@ export function MasterDataPage() {
 
     try {
       await deleteKurikulumApi(deleteItem.id);
+      const deletedName = deleteItem.nama;
 
       setItems((prev) => prev.filter((item) => item.id !== deleteItem.id));
 
       setDeleteItem(null);
+      showAlert({
+        status: "success",
+        title: "Periode akademik dihapus",
+        description: `${deletedName} berhasil dihapus.`,
+      });
     } catch (error) {
-      setErrorMessage(
+      const message =
         error instanceof Error
           ? error.message
-          : "Gagal menghapus periode akademik.",
-      );
+          : "Gagal menghapus periode akademik.";
+      setErrorMessage(message);
+      showAlert({
+        status: "error",
+        title: "Gagal menghapus periode",
+        description: message,
+      });
     }
   };
 

@@ -26,6 +26,7 @@ import { JadwalMatrixTable } from "./JadwalMatrixTable";
 import { LaporanToolbar } from "./LaporanToolbar";
 import { HeatmapGrid } from "../penjadwalan/HeatmapGrid";
 import { useAuth } from "../../context/AuthContext";
+import { useAlert } from "../../context/AlertContext";
 import type { LaporanOutletContext } from "../../layouts/LaporanLayout";
 
 /**
@@ -116,6 +117,7 @@ export function JadwalDosenView() {
   const periodeId = context?.periodeId;
 
   const { user } = useAuth();
+  const { showAlert } = useAlert();
   const isAdmin = user?.role?.toLowerCase() === "admin";
 
   // Cek apakah periode belum dipilih
@@ -154,6 +156,11 @@ export function JadwalDosenView() {
   const handleExport = () => {
     if (!isAdmin || belumPilihPeriode || safeData.length === 0) return;
     exportMatrixToExcel(safeData, `Laporan_Jadwal_Dosen_${periodeId}`);
+    showAlert({
+      status: "success",
+      title: "Ekspor berhasil",
+      description: "Laporan jadwal dosen berhasil diekspor ke Excel.",
+    });
   };
 
   const renderDosenInfo = (dosen?: DosenRingkas) => (

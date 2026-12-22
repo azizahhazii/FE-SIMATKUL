@@ -13,6 +13,7 @@ import { SearchableSelectField } from "../../components/master-data/SearchableSe
 import { PreviewPenjadwalan } from "../../components/penjadwalan/PreviewPenjadwalan";
 
 import { ModalFormJadwal, type JadwalFormData } from "./ModalFormJadwal";
+import { useAlert } from "../../context/AlertContext";
 
 import {
   createPenjadwalanApi,
@@ -179,6 +180,7 @@ function mapApiToJadwal(
 }
 
 export function PenjadwalanPage() {
+  const { showAlert } = useAlert();
   const [periodeId, setPeriodeId] = useState("");
 
   const [periodeOptions, setPeriodeOptions] = useState<PeriodeOption[]>([]);
@@ -513,9 +515,13 @@ export function PenjadwalanPage() {
       return true;
     }
 
-    setErrorMessage(
-      `Bentrok dengan ${bentrok[0].namaMataKuliah} (${bentrok[0].kelas}, ${bentrok[0].ruang}) di ${data.hari}, sesi ${bentrok[0].sesi.join(", ")}.`,
-    );
+    const conflictMsg = `Bentrok dengan ${bentrok[0].namaMataKuliah} (${bentrok[0].kelas}, ${bentrok[0].ruang}) di ${data.hari}, sesi ${bentrok[0].sesi.join(", ")}.`;
+    setErrorMessage(conflictMsg);
+    showAlert({
+      status: "error",
+      title: "Jadwal bentrok",
+      description: conflictMsg,
+    });
 
     return false;
   };
@@ -549,10 +555,20 @@ export function PenjadwalanPage() {
       await reloadCurrentPeriode();
 
       closeForm();
+      showAlert({
+        status: "success",
+        title: "Jadwal ditambahkan",
+        description: `${data.namaMataKuliah} (${data.kelas}) berhasil dijadwalkan.`,
+      });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal menambahkan jadwal.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal menambahkan jadwal.";
+      setErrorMessage(message);
+      showAlert({
+        status: "error",
+        title: "Gagal menambahkan jadwal",
+        description: message,
+      });
     }
   };
 
@@ -584,10 +600,20 @@ export function PenjadwalanPage() {
       await reloadCurrentPeriode();
 
       closeForm();
+      showAlert({
+        status: "success",
+        title: "Jadwal diperbarui",
+        description: `Jadwal ${data.namaMataKuliah} (${data.kelas}) berhasil disimpan.`,
+      });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal mengubah jadwal.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal mengubah jadwal.";
+      setErrorMessage(message);
+      showAlert({
+        status: "error",
+        title: "Gagal mengubah jadwal",
+        description: message,
+      });
     }
   };
 
@@ -603,16 +629,27 @@ export function PenjadwalanPage() {
 
     try {
       await deletePenjadwalanApi(deleteItem.id);
+      const deletedLabel = `${deleteItem.namaMataKuliah} (${deleteItem.kelas})`;
 
       await reloadCurrentPeriode();
 
       setDeleteItem(null);
+      showAlert({
+        status: "success",
+        title: "Jadwal dihapus",
+        description: `${deletedLabel} berhasil dihapus.`,
+      });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal menghapus jadwal.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal menghapus jadwal.";
+      setErrorMessage(message);
 
       setDeleteItem(null);
+      showAlert({
+        status: "error",
+        title: "Gagal menghapus jadwal",
+        description: message,
+      });
     }
   };
 

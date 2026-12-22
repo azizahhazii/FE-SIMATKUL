@@ -15,6 +15,7 @@ import {
 import { ModalFormKelas, type KelasFormData } from "./ModalFormKelas";
 
 import type { MasterDataOutletContext } from "../../../layouts/MasterDataDetailLayout";
+import { useAlert } from "../../../context/AlertContext";
 
 import {
   createKelasApi,
@@ -103,6 +104,7 @@ function groupKelas(items: KelasApiItem[]): SemesterGroup[] {
 
 export function Kelas() {
   const { periode } = useOutletContext<MasterDataOutletContext>();
+  const { showAlert } = useAlert();
 
   const [groups, setGroups] = useState<SemesterGroup[]>([]);
   const [selectedProdi, setSelectedProdi] = useState<ProdiId>("TRPL");
@@ -185,6 +187,11 @@ export function Kelas() {
     });
 
     await loadKelas();
+    showAlert({
+      status: "success",
+      title: "Kelas ditambahkan",
+      description: `Kelas ${data.prodi} Semester ${data.semester} berhasil ditambahkan.`,
+    });
   };
 
   /**
@@ -221,6 +228,11 @@ export function Kelas() {
 
     await loadKelas();
     setEditGroup(null);
+    showAlert({
+      status: "success",
+      title: "Kelas diperbarui",
+      description: `Kelas ${data.prodi} Semester ${data.semester} berhasil disimpan.`,
+    });
   };
 
   /**
@@ -236,17 +248,28 @@ export function Kelas() {
 
     try {
       await deleteKelasApi(periode.id, Number(deleteGroup.semester));
+      const deletedSemester = deleteGroup.semester;
 
       await loadKelas();
       setDeleteGroup(null);
+      showAlert({
+        status: "success",
+        title: "Kelas dihapus",
+        description: `Kelas Semester ${deletedSemester} berhasil dihapus.`,
+      });
     } catch (error) {
       await loadKelas();
 
-      setErrorMessage(
-        error instanceof Error ? error.message : "Gagal menghapus data kelas.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal menghapus data kelas.";
+      setErrorMessage(message);
 
       setDeleteGroup(null);
+      showAlert({
+        status: "error",
+        title: "Gagal menghapus kelas",
+        description: message,
+      });
     }
   };
 

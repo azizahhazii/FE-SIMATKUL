@@ -347,10 +347,14 @@ export async function deleteRuangApi(
 export interface DosenApiItem {
   id: number;
   nama: string;
+  nidn?: string | null;
+  jabatan_akademik?: string | null;
 }
 
 export interface DosenPayload {
   nama: string;
+  nidn: string;
+  jabatan_akademik: string;
 }
 
 /**
@@ -407,6 +411,8 @@ export async function updateDosenApi(
     method: "PUT",
     body: JSON.stringify({
       nama: payload.nama.trim(),
+      nidn: payload.nidn.trim(),
+      jabatan_akademik: payload.jabatan_akademik.trim(),
     }),
   });
 

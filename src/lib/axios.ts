@@ -88,6 +88,17 @@ export async function apiRequest<T>(
       message = data.message;
     }
 
+    if (auth && (response.status === 401 || response.status === 403)) {
+      if (response.status === 401) {
+        window.dispatchEvent(new Event("simatkul:unauthorized"));
+        message =
+          "Sesi login Anda telah berakhir atau tidak valid. Silakan login ulang sebagai Admin.";
+      } else if (!localStorage.getItem("simatkul_token")) {
+        message =
+          "Akses ditolak. Silakan login sebagai Admin untuk melakukan aksi ini.";
+      }
+    }
+
     throw new ApiError(message, response.status);
   }
 

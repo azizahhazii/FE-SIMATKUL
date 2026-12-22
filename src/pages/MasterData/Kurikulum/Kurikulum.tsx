@@ -14,6 +14,7 @@ import {
   ModalFormMataKuliah,
   type MataKuliahFormData,
 } from "./ModalFormMataKuliah";
+import { useAlert } from "../../../context/AlertContext";
 
 import {
   createMataKuliahApi,
@@ -78,6 +79,7 @@ function mapFormToPayload(data: MataKuliahFormData): MataKuliahPayload {
 
 export function Kurikulum() {
   const { periode } = useOutletContext<MasterDataOutletContext>();
+  const { showAlert } = useAlert();
   const { periodeId } = useParams<{
     periodeId: string;
   }>();
@@ -153,6 +155,11 @@ export function Kurikulum() {
     const created = await createMataKuliahApi(periodeId, payload);
 
     setItems((prev) => [...prev, mapApiToItem(created)]);
+    showAlert({
+      status: "success",
+      title: "Mata kuliah ditambahkan",
+      description: `${data.namaMataKuliah.trim()} berhasil ditambahkan.`,
+    });
   };
 
   /**
@@ -172,6 +179,11 @@ export function Kurikulum() {
     );
 
     setEditItem(null);
+    showAlert({
+      status: "success",
+      title: "Mata kuliah diperbarui",
+      description: `Data ${data.namaMataKuliah.trim()} berhasil disimpan.`,
+    });
   };
 
   /**
@@ -182,15 +194,26 @@ export function Kurikulum() {
 
     try {
       await deleteMataKuliahApi(deleteItem.id);
+      const deletedName = deleteItem.namaMataKuliah;
 
       setItems((prev) => prev.filter((item) => item.id !== deleteItem.id));
 
       setDeleteItem(null);
       setPageError("");
+      showAlert({
+        status: "success",
+        title: "Mata kuliah dihapus",
+        description: `${deletedName} berhasil dihapus.`,
+      });
     } catch (error) {
-      setPageError(
-        error instanceof Error ? error.message : "Gagal menghapus mata kuliah.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Gagal menghapus mata kuliah.";
+      setPageError(message);
+      showAlert({
+        status: "error",
+        title: "Gagal menghapus mata kuliah",
+        description: message,
+      });
     }
   };
 
