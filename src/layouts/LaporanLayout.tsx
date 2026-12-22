@@ -85,12 +85,12 @@ export function LaporanLayout() {
   const activeTab = PATH_TO_TAB[currentSegment] ?? "Jadwal Dosen";
 
   return (
-    <div className="min-h-screen w-full bg-transparent">
-      <main className="flex flex-1 flex-col gap-6 bg-transparent">
+    <div className="w-full bg-transparent">
+      <div className="flex flex-1 flex-col gap-5 sm:gap-6 bg-transparent">
         {/* ================= HEADER ================= */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col gap-1">
-            <h1 className="text-3xl font-bold text-primary-400">
+            <h1 className="text-2xl font-bold text-primary-400 sm:text-3xl">
               Hasil Penjadwalan
             </h1>
 
@@ -102,7 +102,7 @@ export function LaporanLayout() {
           </div>
 
           {/* ================= PERIODE ================= */}
-          <div className="w-full sm:w-80">
+          <div className="w-full md:w-80 md:shrink-0">
             <PeriodeAkademikFilter
               options={periodeOptions}
               value={selectedPeriodeId}
@@ -124,7 +124,7 @@ export function LaporanLayout() {
             periodeId: selectedPeriodeId,
           }}
         />
-      </main>
+      </div>
     </div>
   );
 }

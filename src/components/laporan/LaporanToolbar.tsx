@@ -82,7 +82,7 @@ export function LaporanToolbar({
           size="md"
           onClick={handleExport}
           disabled={exportDisabled}
-          className={exportDisabled ? "!opacity-60" : ""}
+          className={`w-full justify-center sm:w-auto ${exportDisabled ? "!opacity-60" : ""}`}
           title={isGuest ? "Ekspor Excel hanya tersedia untuk Admin" : undefined}
         >
           <div className="flex items-center gap-2">

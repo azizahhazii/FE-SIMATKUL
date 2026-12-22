@@ -637,9 +637,9 @@ export interface PenjadwalanApiItem {
   id: number;
   kurikulum_id?: number;
 
-  matkul_id: number;
-  ruang_id: number;
-  kelas_id: number;
+  matkul_id?: number;
+  ruang_id?: number;
+  kelas_id?: number;
 
   hari: string;
 
@@ -648,7 +648,7 @@ export interface PenjadwalanApiItem {
   nama_matkul?: string;
   nama_ruang?: string;
   kode_kelas?: string;
-  nama_dosen?: string;
+  nama_dosen?: string | string[];
 
   kode_mk?: string | number;
   kode_matkul?: string | number;
@@ -657,11 +657,7 @@ export interface PenjadwalanApiItem {
 
   dosen_ids?: number[];
 
-  sesi?: Array<{
-    id: number;
-    jam_mulai?: string;
-    jam_akhir?: string;
-  }>;
+  sesi?: Array<number | { id: number; jam_mulai?: string; jam_akhir?: string }>;
 
   dosen?: Array<{
     id: number;

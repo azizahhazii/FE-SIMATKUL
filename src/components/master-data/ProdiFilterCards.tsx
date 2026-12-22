@@ -1,6 +1,6 @@
 import CodeSquare from "@solar-icons/react/it/CodeSquare";
 import Bolt from "@solar-icons/react/ui/Bolt";
-import TransmissionSquare from "@solar-icons/react/ui/HomeWifiAngle";
+import TransmissionSquare from "@solar-icons/react/ui/HomeWiFiAngle";
 import TuningSquare from "@solar-icons/react/settings/TuningSquare2";
 
 export const PRODI_LIST = [
@@ -46,7 +46,7 @@ export function ProdiFilterCards({
   const isCompact = size === "compact";
 
   return (
-    <div className="grid grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
       {PRODI_LIST.map((prodi) => {
         const Icon = prodi.icon;
         const isSelected = selected === prodi.id;
@@ -57,7 +57,9 @@ export function ProdiFilterCards({
             type="button"
             onClick={() => onSelect(prodi.id)}
             className={`flex flex-col items-center justify-center text-center shadow-e1 transition ${
-              isCompact ? "gap-1.5 rounded-3 p-3" : "gap-2 rounded-4 p-6"
+              isCompact
+                ? "gap-1.5 rounded-3 p-2.5 sm:p-3"
+                : "gap-2 rounded-4 p-3.5 sm:p-6"
             } ${
               isSelected
                 ? "border-[1.5px] border-primary-400 bg-primary-100/60"
@@ -68,7 +70,7 @@ export function ProdiFilterCards({
             <Icon
               weight="BoldDuotone"
               className={`${
-                isCompact ? "size-9" : "size-12"
+                isCompact ? "size-7 sm:size-9" : "size-9 sm:size-12"
               } ${
                 isSelected
                   ? "text-primary-400"

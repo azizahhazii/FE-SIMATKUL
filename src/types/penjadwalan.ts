@@ -4,13 +4,12 @@ export const HARI_LIST = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"] as const;
 
 export type Hari = (typeof HARI_LIST)[number];
 
-/** Nomor sesi yang dipakai grid preview. Selaras dengan Master Data > Sesi. */
+/** Legacy constants for report views; scheduling heatmap uses active curriculum sessions. */
 export const SESI_LIST = [1, 2, 3, 4, 5] as const;
-
-export type Sesi = (typeof SESI_LIST)[number];
-
-/** Total slot per baris = 5 hari x 5 sesi. Dipakai untuk hitung okupansi. */
 export const TOTAL_SLOT = HARI_LIST.length * SESI_LIST.length;
+
+/** Nomor sesi mengikuti master sesi pada kurikulum aktif. */
+export type Sesi = number;
 
 export interface Jadwal {
   id: string;
@@ -18,11 +17,14 @@ export interface Jadwal {
   kodeMK: string;
   namaMataKuliah: string;
   dosen: string;
+  dosenList?: string[];
+  dosenIds?: number[];
   kelas: string;
   hari: Hari;
-  sesi: Sesi;
+  sesi: Sesi[];
   ruang: string;
   sks: number;
+  kelompok?: string;
 }
 
 /** Satu baris di grid preview (satu ruang / satu kelas / satu dosen). */

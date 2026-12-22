@@ -6,7 +6,8 @@ import { Modal, Button } from "assets-design-system";
  * Data (periode, mata kuliah, ruangan, dosen, kelas, sesi): 756px pada frame
  * 1440px. Modal konfirmasi hapus memakai lebar default design system (350px).
  */
-const FORM_MODAL_WIDTH = "w-full max-w-[756px]";
+const FORM_MODAL_WIDTH =
+  "w-full max-w-[756px] max-h-[90vh] overflow-y-auto p-4 sm:p-6";
 
 interface ModalFormProps {
   isOpen: boolean;
@@ -46,12 +47,12 @@ export function ModalForm({
       className={FORM_MODAL_WIDTH}
       actions={
         <>
-          <div className="flex-1" />
+          <div className="hidden sm:block sm:flex-1" />
           <Button
             theme="primary"
             variant="outline"
             size="sm"
-            className="!flex-none !grow-0"
+            className="flex-1 sm:!flex-none sm:!grow-0"
             onClick={onClose}
           >
             Batalkan
@@ -60,7 +61,7 @@ export function ModalForm({
             theme="primary"
             variant="solid"
             size="sm"
-            className="!flex-none !grow-0"
+            className="flex-1 sm:!flex-none sm:!grow-0"
             onClick={onSubmit}
           >
             {submitLabel}

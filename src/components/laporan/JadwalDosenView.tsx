@@ -90,7 +90,7 @@ function buildDosenHeatmapRows(
                   dosen: row.info.nama || "",
                   kelas: kelasNama,
                   hari: hari as Hari,
-                  sesi: s as Sesi,
+                  sesi: [s as Sesi],
                   ruang: ruangNama,
                   sks: endSesi - startSesi + 1,
                 });

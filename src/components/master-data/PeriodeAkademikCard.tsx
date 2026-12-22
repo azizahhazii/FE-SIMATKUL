@@ -42,18 +42,18 @@ export function PeriodeAkademikCard({
   }, []);
 
   return (
-    <div className="flex w-full flex-col gap-6 rounded-3 bg-white p-6 shadow-e1">
-      <div className="flex items-start justify-between">
-        <div className="flex flex-col gap-1">
+    <div className="flex w-full flex-col gap-4 rounded-3 bg-white p-4 shadow-e1 sm:gap-6 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
           <Text variant="b3" className="text-neutral-800">
             Periode Akademik
           </Text>
-          <Text variant="h6" className="text-neutral-1000">
+          <Text variant="h6" className="break-words text-neutral-1000">
             {periode.nama}
           </Text>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <div className="relative" ref={menuRef}>
             <Button
               theme="primary"
@@ -112,7 +112,7 @@ export function PeriodeAkademikCard({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
         <IconStat
           icon={<BookmarkIcon weight="BoldDuotone" className="h-6 w-6" />}
           value={periode.jumlahKurikulum}

@@ -29,54 +29,56 @@ export function DataTable<T>({
   emptyMessage,
 }: DataTableProps<T>) {
   return (
-    <table className="w-full border-collapse text-left">
-      <thead className="bg-neutral-400">
-        <tr>
-          {columns.map((column) => (
-            <th
-              key={column.key}
-              className={`px-3 py-2 text-b3 font-bold text-neutral-1000 ${
-                column.align === "center" ? "text-center" : "text-left"
-              } ${column.width ?? ""}`}
-            >
-              {column.header}
-            </th>
-          ))}
-        </tr>
-      </thead>
-
-      <tbody>
-        {data.length > 0 ? (
-          data.map((item, index) => (
-            <tr
-              key={getRowKey(item)}
-              className={
-                index < data.length - 1 ? "border-b border-neutral-400" : ""
-              }
-            >
-              {columns.map((column) => (
-                <td
-                  key={column.key}
-                  className={`px-3 py-2.5 text-b3 text-neutral-1000 ${
-                    column.align === "center" ? "text-center" : "text-left"
-                  }`}
-                >
-                  {column.render(item, index)}
-                </td>
-              ))}
-            </tr>
-          ))
-        ) : (
+    <div className="w-full overflow-x-auto">
+      <table className="w-full border-collapse text-left">
+        <thead className="bg-neutral-400">
           <tr>
-            <td
-              colSpan={columns.length}
-              className="p-8 text-center text-b3 text-neutral-700"
-            >
-              {emptyMessage}
-            </td>
+            {columns.map((column) => (
+              <th
+                key={column.key}
+                className={`whitespace-nowrap px-3 py-2 text-b3 font-bold text-neutral-1000 ${
+                  column.align === "center" ? "text-center" : "text-left"
+                } ${column.width ?? ""}`}
+              >
+                {column.header}
+              </th>
+            ))}
           </tr>
-        )}
-      </tbody>
-    </table>
+        </thead>
+
+        <tbody>
+          {data.length > 0 ? (
+            data.map((item, index) => (
+              <tr
+                key={getRowKey(item)}
+                className={
+                  index < data.length - 1 ? "border-b border-neutral-400" : ""
+                }
+              >
+                {columns.map((column) => (
+                  <td
+                    key={column.key}
+                    className={`px-3 py-2.5 text-b3 text-neutral-1000 ${
+                      column.align === "center" ? "text-center" : "text-left"
+                    }`}
+                  >
+                    {column.render(item, index)}
+                  </td>
+                ))}
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td
+                colSpan={columns.length}
+                className="p-8 text-center text-b3 text-neutral-700"
+              >
+                {emptyMessage}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }

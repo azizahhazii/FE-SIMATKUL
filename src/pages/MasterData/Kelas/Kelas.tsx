@@ -310,6 +310,7 @@ export function Kelas() {
       </div>
 
       <ModalFormKelas
+        periodeSemester={periode.semester}
         mode="tambah"
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
@@ -317,6 +318,7 @@ export function Kelas() {
       />
 
       <ModalFormKelas
+        periodeSemester={periode.semester}
         mode="edit"
         isOpen={Boolean(editGroup)}
         namaKelas={editGroup?.kelas[0]?.kode}

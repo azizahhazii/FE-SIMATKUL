@@ -62,3 +62,12 @@ export const KELOMPOK_MATA_KULIAH_OPTIONS: SelectOption[] = [
   { value: "Teori", label: "Teori" },
   { value: "Praktikum", label: "Praktikum" },
 ];
+/** Semester yang sesuai dengan jenis periode akademik. */
+export function getSemesterOptions(periodeSemester: string): SelectOption[] {
+  const raw = periodeSemester.trim().toLowerCase();
+  const jenis = raw === "gasal" ? "ganjil" : raw;
+  if (jenis !== "ganjil" && jenis !== "genap") return [];
+  return SEMESTER_OPTIONS.filter((option) =>
+    Number(option.value) % 2 === (jenis === "ganjil" ? 1 : 0),
+  );
+}
