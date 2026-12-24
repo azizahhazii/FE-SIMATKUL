@@ -4,7 +4,8 @@ import FileDownload from "@solar-icons/react/files/FileDownload";
 
 import { Button } from "assets-design-system";
 
-import { SelectField, type SelectOption } from "../master-data/SelectField";
+import { type SelectOption } from "../master-data/SelectField";
+import { SearchableSelectField } from "../master-data/SearchableSelectField";
 
 import { useAuth } from "../../context/AuthContext";
 
@@ -61,16 +62,22 @@ export function LaporanToolbar({
     onExportExcel();
   };
 
+  const searchLabel = defaultOptionLabel
+    .replace(/^Semua\s+/i, "")
+    .trim()
+    .toLowerCase();
+
   return (
     <div className="flex flex-col gap-3 border-b border-neutral-600 bg-neutral-400 p-3 sm:flex-row sm:items-center sm:justify-between">
       {/* ================= FILTER ================= */}
       <div className="w-full sm:w-80">
-        <SelectField
+        <SearchableSelectField
+          placeholder={`Cari ${searchLabel || "data"}...`}
+          emptyMessage={`${searchLabel ? searchLabel.charAt(0).toUpperCase() + searchLabel.slice(1) : "Data"} tidak ditemukan.`}
           options={selectOptions}
           value={selectedId ?? ALL_VALUE}
           onChange={handleChange}
           leftIcon={selectLeftIcon}
-          className="!bg-white/60"
         />
       </div>
 

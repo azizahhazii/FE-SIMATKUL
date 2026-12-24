@@ -133,36 +133,34 @@ export function ModalFormDosen({
         disabled={isSubmitting}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Input
-          label="NIDN"
-          placeholder="Masukkan NIDN (maks. 10 digit)"
-          inputMode="numeric"
-          maxLength={10}
-          value={form.nidn}
-          onChange={(event) => {
-            const digitsOnly = event.target.value.replace(/\D/g, "").slice(0, 10);
-            setForm((previous) => ({
-              ...previous,
-              nidn: digitsOnly,
-            }));
-          }}
-          disabled={isSubmitting}
-        />
+      <Input
+        label="NIDN"
+        placeholder="Masukkan NIDN (maks. 10 digit)"
+        inputMode="numeric"
+        maxLength={10}
+        value={form.nidn}
+        onChange={(event) => {
+          const digitsOnly = event.target.value.replace(/\D/g, "").slice(0, 10);
+          setForm((previous) => ({
+            ...previous,
+            nidn: digitsOnly,
+          }));
+        }}
+        disabled={isSubmitting}
+      />
 
-        <Input
-          label="Jabatan Akademik"
-          placeholder="contoh: Lektor"
-          value={form.jabatan_akademik}
-          onChange={(event) =>
-            setForm((previous) => ({
-              ...previous,
-              jabatan_akademik: event.target.value,
-            }))
-          }
-          disabled={isSubmitting}
-        />
-      </div>
+      <Input
+        label="Jabatan Akademik"
+        placeholder="contoh: Lektor"
+        value={form.jabatan_akademik}
+        onChange={(event) =>
+          setForm((previous) => ({
+            ...previous,
+            jabatan_akademik: event.target.value,
+          }))
+        }
+        disabled={isSubmitting}
+      />
     </ModalForm>
   );
 }
